@@ -256,6 +256,8 @@ class SiteTests(unittest.TestCase):
             self.assertIn('data-root="../../"', week_page)
             self.assertIn("Semaine 51 · 14–20 déc.<svg", week_page)
             self.assertIn("du 14 au 20 décembre 2026", home)
+            self.assertIn('class="theme-toggle"', home)
+            self.assertIn("color-scheme: light;", (output / "assets/site.css").read_text())
             for document in output.rglob("*.html"):
                 parser = Links()
                 parser.feed(document.read_text())

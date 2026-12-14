@@ -31,6 +31,23 @@
   addEventListener("offline", net);
   net();
 
+  // --- Thème : clair par défaut, sombre sur demande (mémorisé sur l'appareil) --------
+  const toggle = document.querySelector(".theme-toggle");
+  const applyTheme = (dark) => {
+    if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1a2616" : "#ffffff");
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", String(dark));
+      toggle.querySelector("span").textContent = dark ? "Mode clair" : "Mode sombre";
+    }
+  };
+  applyTheme(document.documentElement.dataset.theme === "dark");
+  toggle?.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    try { dark ? localStorage.setItem("theme", "dark") : localStorage.removeItem("theme"); } catch (e) {}
+    applyTheme(dark);
+  });
+
   // --- Choix de la semaine -------------------------------------------------
   document.querySelector("#semaine")?.addEventListener("change", (ev) => { location.href = ev.target.value; });
 
