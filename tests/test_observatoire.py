@@ -32,7 +32,8 @@ class Links(HTMLParser):
         self.local = []
 
     def handle_starttag(self, tag, attrs):
-        self.local.extend(value for key, value in attrs if key == "href" and value
+        self.local.extend(value for key, value in attrs if value
+                          and (key in {"href", "src"} or (tag == "option" and key == "value" and value.endswith(".html")))
                           and not value.startswith(("https://", "#")))
 
 
@@ -238,13 +239,27 @@ class SiteTests(unittest.TestCase):
             home = (output / "index.html").read_text()
             self.assertIn("Ponceuse &lt;pro&gt;", home)
             self.assertIn("Duels de prix", home)
-            self.assertIn("E.Leclerc</strong> est le moins cher", home)
+            self.assertIn("E.Leclerc est le moins cher sur le seul produit identique relevé", home)
+            self.assertIn('<option value="rapports/2026-W50/index.html">Sem. 50', home)
             self.assertIn("Part de produits en promotion, semaine après semaine", home)
             self.assertIn("Inaccessible", home)
             csv_text = (output / "rapports/2026-W51/produits.csv").read_text(encoding="utf-8")
             self.assertIn("Ponceuse <pro>;", csv_text)
             self.assertIn("Semaine 51", (output / "archives/index.html").read_text())
             self.assertIn("Leroy Merlin est volontairement exclu", (output / "methodologie.html").read_text())
+            self.assertIn("Pas de connexion", (output / "offline.html").read_text())
+            manifest = json.loads((output / "manifest.webmanifest").read_text())
+            self.assertEqual(manifest["display"], "standalone")
+            for icon in manifest["icons"]:
+                self.assertTrue((output / icon["src"]).exists(), icon)
+            worker = (output / "sw.js").read_text()
+            shell = json.loads(worker.split("const SHELL = ", 1)[1].split(";\n", 1)[0])
+            self.assertIn("rapports/2026-W50/index.html", shell)
+            for path in shell:
+                self.assertTrue(path == "./" or (output / path).exists(), path)
+            week_page = (output / "rapports/2026-W50/index.html").read_text()
+            self.assertIn('data-root="../../"', week_page)
+            self.assertIn("Semaine 51 →", week_page)
             for document in output.rglob("*.html"):
                 parser = Links()
                 parser.feed(document.read_text())

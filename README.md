@@ -3,7 +3,7 @@
 Site GitHub Pages de veille concurrentielle du bricolage en France. Chaque lundi, il relève les produits affichés
 par les enseignes (prix, prix barré, marque, code EAN, note, vendeur, badges) et publie un tableau de bord :
 
-- **Synthèse** : chiffres clés et phrase de lecture générée automatiquement.
+- **Synthèse** : le constat de la semaine en titre, chiffres clés et prix médian par rayon.
 - **Enseignes** : volume relevé, prix médian, part de promotions, remise moyenne, note moyenne, part de vendeurs tiers.
 - **Prix par rayon** : fourchettes de prix (min, quartiles, médiane, max) sur un panier de rayons comparés.
 - **Duels de prix** : produits identiques (même code EAN) vendus par plusieurs enseignes, avec l'écart de prix.
@@ -15,6 +15,19 @@ par les enseignes (prix, prix barré, marque, code EAN, note, vendeur, badges) e
 - **Produits** : explorateur filtrable et triable, export CSV.
 
 Leroy Merlin est volontairement exclu du périmètre.
+
+## Application (PWA) et archives
+
+Le site s'installe comme une application sur ordinateur, Android et iPhone : bouton **Installer l'app**
+dans l'en-tête (Chrome, Edge), ou **Partager → Sur l'écran d'accueil** sur iPhone.
+
+- Chaque semaine a sa page `rapports/AAAA-WNN/` et son export CSV. Le sélecteur de l'en-tête et les liens
+  « semaine précédente / suivante » permettent de passer d'une édition à l'autre. La page **Archives**
+  liste toutes les éditions avec leurs chiffres clés et la tendance des promotions.
+- Le service worker (`sw.js`, généré à chaque construction) garde en cache le site et les 8 dernières
+  semaines : elles restent consultables hors connexion. Les pages sont toujours demandées au réseau
+  d'abord, pour afficher le rapport le plus récent dès qu'une connexion est disponible.
+- Le design est entièrement responsive (dès 360 px de large) et suit le mode clair ou sombre de l'appareil.
 
 ## Sources
 
@@ -71,5 +84,6 @@ python -m http.server 3000 --directory _site
 |---|---|
 | `scripts/veille.py` | Collecte : client poli, extracteurs par enseigne, rapport JSON |
 | `scripts/analyse.py` | Indicateurs : statistiques, duels EAN, thèmes, évolution |
-| `scripts/construire.py` | Site statique : graphiques SVG, explorateur, export CSV, archives |
-| `assets/site.css`, `assets/site.js` | Thème clair et sombre, infobulles, filtres et tri |
+| `scripts/construire.py` | Site statique et PWA : graphiques, explorateur, CSV, archives, manifeste, service worker |
+| `scripts/icones.py` | Icônes de l'application, générées avec Pillow |
+| `assets/site.css`, `assets/site.js` | Design responsive clair et sombre, installation, hors connexion, infobulles, courbes, filtres et tri |
