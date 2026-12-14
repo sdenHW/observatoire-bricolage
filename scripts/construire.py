@@ -11,6 +11,7 @@ import shutil
 
 from analyse import THEMES, analyse, discount, history
 from icones import write_icons
+from pictos import icon
 from veille import ENSEIGNES, RAYONS, ROOT, VERSION, source_url, week_id
 
 MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet",
@@ -117,7 +118,7 @@ NAV = (("enseignes", "Enseignes"), ("rayons", "Prix par rayon"), ("duels", "Duel
 def page(title, content, depth="", current="", sections=False, weeks=None, week=None):
     def link(text, path, key):
         active = ' aria-current="page"' if key == current else ""
-        return f'<a href="{depth}{path}"{active}>{text}</a>'
+        return f'<a href="{depth}{path}"{active}>{icon(key if key != "home" else "rapport")}<span>{text}</span></a>'
     picker = ""
     if weeks:
         options = "".join(
@@ -126,7 +127,7 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
         picker = f'<label class="picker" for="semaine"><span class="sr">Choisir une semaine</span><select id="semaine">{options}</select></label>'
     sub = ""
     if sections:
-        links = "".join(f'<a href="#{key}">{label}</a>' for key, label in NAV)
+        links = "".join(f'<a href="#{key}">{icon(key, "ic sm")}{label}</a>' for key, label in NAV)
         sub = f'<nav class="sections scroll" aria-label="Sections du rapport">{links}</nav>'
     return f"""<!doctype html>
 <html lang="fr">
@@ -155,13 +156,13 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
       {link("Méthode", "methodologie.html", "methode")}
     </nav>
     {picker}
-    <button class="install" type="button" hidden>Installer l'app</button>
+    <button class="install" type="button" hidden>{icon("installer")}<span>Installer l'app</span></button>
   </header>
   {sub}
   <main id="contenu">{content}</main>
   <footer class="foot band">
     <span>{APP} · veille des pages publiques, sans volume de vente</span>
-    <span class="offline-state" aria-live="polite"></span>
+    <span class="offline-state" aria-live="polite" data-icon='{icon("horsligne", "ic sm")}'></span>
     <a href="{depth}methodologie.html">Méthodologie et limites</a>
   </footer>
   <div class="tip" role="status" hidden></div>
@@ -170,10 +171,13 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
 """
 
 
+ICON_SECTIONS = {key for key, _ in NAV} | {"couverture"}
+
+
 def section(key, title, intro, body, tone=""):
     intro_html = f'<p class="lead">{intro}</p>' if intro else ""
     return f"""<section class="band {tone}" id="{key}" aria-labelledby="t-{key}">
-  <div class="inner"><header class="head"><h2 id="t-{key}">{title}</h2>{intro_html}</header>{body}</div>
+  <div class="inner"><header class="head">{f'<span class="hico">{icon(key)}</span>' if key in ICON_SECTIONS else ""}<div><h2 id="t-{key}">{title}</h2>{intro_html}</div></header>{body}</div>
 </section>"""
 
 
@@ -367,21 +371,21 @@ def summary(data):
 def hero(report, data, csv_name):
     k = data["kpi"]
     figures = [
-        (number(k["produits"]), "produits relevés"),
-        (f'{k["enseignes_actives"]}/{k["enseignes_suivies"]}', "enseignes avec données"),
-        (pct(k["part_promo"]), "en promotion"),
-        (number(k["duels"]), "produits comparables par EAN"),
+        (number(k["produits"]), "produits relevés", "panier"),
+        (f'{k["enseignes_actives"]}/{k["enseignes_suivies"]}', "enseignes avec données", "enseignes"),
+        (pct(k["part_promo"]), "en promotion", "promotions"),
+        (number(k["duels"]), "produits comparables par EAN", "ean"),
     ]
-    figs = "".join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for value, label in figures)
+    figs = "".join(f'<div>{icon(name, "ic fig")}<dt>{label}</dt><dd>{value}</dd></div>' for value, label, name in figures)
     return f"""<section class="hero band" aria-labelledby="t-hero">
   <div class="inner hero-grid">
     <div class="hero-text">
-      <p class="when"><span>Semaine {week_num(report["semaine"])}</span> {e(week_range(report["semaine"]))}</p>
-      <p class="stamp">Relevé le {e(short_date(report))}</p>
+      <p class="when"><span>{icon("calendrier", "ic sm")}Semaine {week_num(report["semaine"])}</span> {e(week_range(report["semaine"]))}</p>
+      <p class="stamp">{icon("horloge", "ic sm")}Relevé le {e(short_date(report))}</p>
       <h1 id="t-hero">{e(headline(data))}</h1>
       <p class="sum">{e(summary(data))}</p>
       <dl class="figs">{figs}</dl>
-      <div class="actions"><a class="btn" href="#produits">Explorer les produits</a><a class="btn ghost" href="{e(csv_name)}" download>Télécharger le CSV</a></div>
+      <div class="actions"><a class="btn" href="#produits">Explorer les produits{icon("suite")}</a><a class="btn ghost" href="{e(csv_name)}" download>{icon("telecharger")}Télécharger le CSV</a></div>
     </div>
     {median_picture(data)}
   </div>
@@ -407,7 +411,7 @@ def retailer_cards(data):
         elif item["erreurs"] and state != "ok":
             note = f'<p class="cnote">Accès refusé ({e(item["erreurs"][0])}). Nouvelle tentative la semaine prochaine.</p>'
         cards.append(f"""<article class="card store-card {state}">
-  <header><h3>{dot(item['enseigne'])}{e(item['enseigne'])}</h3><span class="pill {state}">{label}</span></header>
+  <header><h3>{dot(item['enseigne'])}{e(item['enseigne'])}</h3><span class="pill {state}">{icon({"ok": "ok", "partiel": "alerte"}.get(state, "bloque"), "ic sm")}{label}</span></header>
   <p class="meta">{e(item['profil'])} · {item['pages']}/{item['pages_prevues']} pages lues</p>
   <dl class="stats">{dl}</dl>
   <p class="meta"><b>Marques les plus vues :</b> {brands}</p>{note}
@@ -571,7 +575,7 @@ def explorer_section(data, csv_name):
     <label for="f-e">Enseigne<select id="f-e" name="e"><option value="">Toutes</option>{stores_opts}</select></label>
     <label for="f-r">Rayon<select id="f-r" name="r"><option value="">Tous</option>{rayons}</select></label>
     <label class="check" for="f-p"><input id="f-p" type="checkbox" name="promo"> En promotion</label>
-    <a class="btn ghost" href="{e(csv_name)}" download>CSV</a>
+    <a class="btn ghost" href="{e(csv_name)}" download>{icon("telecharger")}CSV</a>
   </form>
   <p class="count" aria-live="polite"></p>
   <div class="scroll"><table class="stack products">
@@ -598,9 +602,9 @@ def week_nav(report, weeks, depth):
     index = ordered.index(report["semaine"])
     prev = ordered[index - 1] if index else None
     nxt = ordered[index + 1] if index + 1 < len(ordered) else None
-    left = f'<a href="{depth}rapports/{prev}/index.html">← Semaine {week_num(prev)} · {week_short(prev)}</a>' if prev else "<span></span>"
-    right = f'<a href="{depth}rapports/{nxt}/index.html">Semaine {week_num(nxt)} · {week_short(nxt)} →</a>' if nxt else "<span></span>"
-    return f'<nav class="weeknav band" aria-label="Semaines voisines">{left}<a href="{depth}archives/index.html">Toutes les semaines</a>{right}</nav>'
+    left = f'<a href="{depth}rapports/{prev}/index.html">{icon("retour")}Semaine {week_num(prev)} · {week_short(prev)}</a>' if prev else "<span></span>"
+    right = f'<a href="{depth}rapports/{nxt}/index.html">Semaine {week_num(nxt)} · {week_short(nxt)}{icon("suite")}</a>' if nxt else "<span></span>"
+    return f'<nav class="weeknav band" aria-label="Semaines voisines">{left}<a href="{depth}archives/index.html">{icon("archives")}Toutes les semaines</a>{right}</nav>'
 
 
 def dashboard(report, data, points, csv_name, weeks, depth):
@@ -675,13 +679,13 @@ def archives_page(reports, analyses, points):
         k = data["kpi"]
         lead = promo_leader(data)
         cards.append(f"""<li><a class="card week" href="../rapports/{r['semaine']}/index.html">
-  <span class="wk">Semaine {week_num(r['semaine'])}<small>{e(cap(week_range(r['semaine'])))}</small><small>Relevé le {e(short_date(r))}</small></span>
+  <span class="wk">{icon("calendrier", "ic wkic")}Semaine {week_num(r['semaine'])}<small>{e(cap(week_range(r['semaine'])))}</small><small>Relevé le {e(short_date(r))}</small></span>
   <span class="wf"><b>{number(k['produits'])}</b> produits</span>
   <span class="wf"><b>{pct(k['part_promo'])}</b> en promo</span>
   <span class="wf"><b>{number(k['duels'])}</b> duels EAN</span>
   <span class="wf"><b>{k['enseignes_actives']}/{k['enseignes_suivies']}</b> enseignes</span>
   <span class="wl">{e(headline(data))}{f" · promotions les plus fréquentes : {e(lead['enseigne'])}" if lead else ""}</span>
-</a><a class="dl" href="../rapports/{r['semaine']}/produits.csv" download>CSV</a></li>""")
+</a><a class="dl" href="../rapports/{r['semaine']}/produits.csv" download>{icon("telecharger", "ic sm")}CSV</a></li>""")
     trend = (f'<section class="band tint"><div class="inner"><h2>Pression promotionnelle par semaine</h2>{line_chart(points)}</div></section>'
              if len(points) >= 2 else "")
     listing = f'<ul class="weeks">{"".join(cards)}</ul>' if cards else empty("Aucun rapport publié.")
@@ -694,7 +698,7 @@ def archives_page(reports, analyses, points):
 def offline_page():
     return ('<section class="hero band small"><div class="inner"><h1>Pas de connexion</h1>'
             '<p class="sum">Cette page n\'a pas encore été enregistrée sur cet appareil. Les semaines déjà ouvertes restent disponibles.</p>'
-            '<div class="actions"><a class="btn" href="index.html">Dernier rapport</a><a class="btn ghost" href="archives/index.html">Archives</a></div></div></section>')
+            '<div class="actions"><a class="btn" href="index.html">{icon("rapport")}Dernier rapport</a><a class="btn ghost" href="archives/index.html">{icon("archives")}Archives</a></div></div></section>')
 
 
 # --- PWA ---------------------------------------------------------------------------

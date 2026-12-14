@@ -254,7 +254,7 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(path == "./" or (output / path).exists(), path)
             week_page = (output / "rapports/2026-W50/index.html").read_text()
             self.assertIn('data-root="../../"', week_page)
-            self.assertIn("Semaine 51 · 14–20 déc. →", week_page)
+            self.assertIn("Semaine 51 · 14–20 déc.<svg", week_page)
             self.assertIn("du 14 au 20 décembre 2026", home)
             for document in output.rglob("*.html"):
                 parser = Links()
