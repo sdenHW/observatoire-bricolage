@@ -14,7 +14,6 @@ from veille import (ENSEIGNES, VERSION, PublicPages, collect, page_rows, record,
                     to_price, week_id)
 
 CASTO = "https://www.castorama.fr/"
-MANO = "https://www.manomano.fr/bs"
 LECLERC = "https://www.e.leclerc/cat/perceuse"
 DATE = datetime(2026, 12, 14, 8, tzinfo=timezone.utc)
 
@@ -118,17 +117,6 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(item["liste"], "Nos solutions pour rester au chaud")
         self.assertEqual(item["badges"], ["Arrivages"])
 
-    def test_mano_bestsellers_skip_excluded_categories_and_need_heading(self):
-        markup = """<main><h2>Nos top ventes</h2>
-          <div data-testid="best-sellers"><div><div>Outillage</div></div>
-            <a href="/p/foret-123?model_id=13"><img alt="Foret"></a></div>
-          <div data-testid="best-sellers"><div><div>Animalerie</div></div>
-            <a href="/p/gamelle-321"><img alt="Gamelle"></a></div></main>"""
-        rows, _ = page_rows(markup, MANO, "ManoMano")
-        self.assertEqual([r["titre"] for r in rows], ["Foret"])
-        self.assertTrue(rows[0]["url"].endswith("?model_id=13"))
-        self.assertEqual(page_rows(markup.replace("Nos top ventes", "Promotions"), MANO, "ManoMano")[0], [])
-
     def test_rows_outside_the_domain_are_dropped(self):
         markup = """<main><div data-testid="tile-carousel-wrapper"><h2>Top ventes</h2>
           <div data-testid="product"><a data-testid="product-link" href="https://example.com/x.prd">
@@ -194,8 +182,8 @@ class AnalysisTests(unittest.TestCase):
     def test_promotions_quartiles_and_bestseller_merge(self):
         rows = [row("Castorama", f"Perceuse {i}", 10 * i, 12 * i if i % 2 else None) for i in range(1, 5)]
         rows += [row("Castorama", "Établi pliant", 30, kind="top", position=2),
-                 row("ManoMano", "Etabli pliant", kind="top", position=1),
-                 row("ManoMano", "Visseuse", kind="top", position=3)]
+                 row("E.Leclerc", "Etabli pliant", kind="top", position=1),
+                 row("E.Leclerc", "Visseuse", kind="top", position=3)]
         report = {"semaine": "2026-W51", "couverture": {n: {"etat": "ok"} for n in ENSEIGNES}, "produits": rows,
                   "temps_forts": {"Castorama": ["Spécial idées cadeaux de Noël", "Bien choisir son chauffage"]}}
         data = analyse(report)
@@ -220,7 +208,7 @@ class AnalysisTests(unittest.TestCase):
 class SiteTests(unittest.TestCase):
     def write_report(self, reports, week="2026-W51", when=DATE, title="Ponceuse <pro>"):
         coverage = {name: {"etat": "ok", "pages": 1, "pages_prevues": 1, "produits": 0, "erreurs": []} for name in ENSEIGNES}
-        coverage["Bricomarché"] = {"etat": "indisponible", "pages": 0, "pages_prevues": 1, "produits": 0, "erreurs": ["/ · HTTP 403"]}
+        coverage["Bricozor"] = {"etat": "indisponible", "pages": 0, "pages_prevues": 1, "produits": 0, "erreurs": ["/ · HTTP 403"]}
         rows = [row("Castorama", title, 99.9, 129.9, ean="1234567890123"), row("E.Leclerc", "Ponceuse", 89.9, ean="1234567890123"),
                 row("Castorama", "Visseuse", 49.9, kind="top")]
         report = {"version": VERSION, "semaine": week, "collecte": when.isoformat(), "couverture": coverage,

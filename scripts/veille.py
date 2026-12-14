@@ -32,9 +32,6 @@ ENSEIGNES = {
     "Castorama": {"domaine": "castorama.fr", "profil": "Grande surface de bricolage", "pages": ("/",)},
     "Brico Dépôt": {"domaine": "bricodepot.fr", "profil": "Discount bricolage", "pages": ("/",)},
     "E.Leclerc": {"domaine": "e.leclerc", "profil": "Hypermarché, rayons bricolage", "pages": ("/",)},
-    "ManoMano": {"domaine": "manomano.fr", "profil": "Marketplace en ligne", "pages": ("/", "/bs")},
-    "Bricomarché": {"domaine": "bricomarche.com", "profil": "Grande surface de bricolage", "pages": ("/",)},
-    "Mr.Bricolage": {"domaine": "mr-bricolage.fr", "profil": "Magasins de proximité", "pages": ("/",)},
     "Bricozor": {"domaine": "bricozor.com", "profil": "Spécialiste quincaillerie en ligne", "pages": ("/",)},
 }
 
@@ -258,22 +255,6 @@ def headings(document):
     return output[:18]
 
 
-def json_ld(document):
-    for script in document.xpath("//script[@type='application/ld+json']/text()"):
-        try:
-            data = json.loads(script)
-        except ValueError:
-            continue
-        stack = data if isinstance(data, list) else [data]
-        while stack:
-            item = stack.pop()
-            if isinstance(item, dict):
-                yield item
-                stack.extend(value for value in item.values() if isinstance(value, (dict, list)))
-            elif isinstance(item, list):
-                stack.extend(item)
-
-
 # --- Castorama ---------------------------------------------------------------
 
 def castorama_card(card, page, enseigne, liste, kind, position):
@@ -447,91 +428,6 @@ def parse_bricozor(document, page, enseigne, rayon=None):
     return rows
 
 
-# --- Enseignes sans balisage dédié (ManoMano, Bricomarché, Mr.Bricolage) ------
-
-PRODUCT_PATHS = {
-    "ManoMano": re.compile(r"/p/[^/]+/?$"),
-    "Bricomarché": re.compile(r"/p/[^/]+/\d+/?$"),
-    "Mr.Bricolage": re.compile(r"/[^/]+\.html$"),
-}
-
-
-def card_price(anchor):
-    """Cherche un prix dans le plus petit conteneur qui ne contient qu'un produit."""
-    node = anchor
-    for _ in range(5):
-        if node is None:
-            break
-        hrefs = {href for href in node.xpath(".//a/@href")}
-        if len(hrefs) > 2:
-            break
-        price = to_price(visible_text(node))
-        if price:
-            return price
-        node = node.getparent()
-    return None
-
-
-def parse_generic(document, page, enseigne, rayon=None):
-    domain = ENSEIGNES[enseigne]["domaine"]
-    pattern = PRODUCT_PATHS.get(enseigne)
-    rows = []
-    # 1. Données structurées schema.org, quand elles existent.
-    for item in json_ld(document):
-        if item.get("@type") != "Product" or not item.get("name"):
-            continue
-        offers = item.get("offers") or {}
-        if isinstance(offers, list):
-            offers = offers[0] if offers else {}
-        rating = item.get("aggregateRating") or {}
-        brand = item.get("brand")
-        rows.append(record(
-            enseigne, page, rayon or "Sélection page d'accueil", "rayon" if rayon else "accueil", len(rows) + 1,
-            titre=item.get("name"), url=urljoin(page, item.get("url") or ""), ean=ean_of(str(item.get("gtin13") or item.get("sku") or "")),
-            prix=to_price(offers.get("price") if isinstance(offers.get("price"), (int, float)) else (str(offers.get("price") or "") + " €" if offers.get("price") else None)),
-            marque=brand.get("name") if isinstance(brand, dict) else brand if isinstance(brand, str) else None,
-            note=float(rating["ratingValue"]) if rating.get("ratingValue") else None,
-            avis=int(rating.get("reviewCount") or rating.get("ratingCount") or 0) or None, rayon=rayon,
-        ))
-    if not pattern:
-        return rows
-    # 2. Blocs explicitement étiquetés « Meilleures ventes ».
-    for heading in document.xpath("//main//*[self::h1 or self::h2 or self::h3 or self::h4][not(ancestor::*[@hidden])]"):
-        label = visible_text(heading)
-        if not SIGNALS.fullmatch(normalize(label)):
-            continue
-        blocks = []
-        if enseigne == "ManoMano" and urlsplit(page).path.rstrip("/") == "/bs":
-            blocks = document.xpath("//main//*[@data-testid='best-sellers']")
-        else:
-            blocks = heading.xpath("ancestor::section[1]") or heading.xpath("ancestor::div[.//a[@href]][1]")
-        for block in blocks:
-            category = ""
-            if enseigne == "ManoMano" and len(block) and len(block[0]):
-                category = visible_text(block[0][0])
-                if normalize(category) in {"animalerie", "electromenager", "mobilier d interieur"}:
-                    continue
-            found = {}
-            for anchor in block.xpath(".//a[@href and not(ancestor::*[@hidden])]"):
-                url = source_url(urljoin(page, anchor.get("href")), domain)
-                if not url or not pattern.fullmatch(urlsplit(url).path) or url in found:
-                    continue
-                if enseigne == "Mr.Bricolage" and "product-item-link" not in anchor.get("class", "").split():
-                    continue
-                titles = anchor.xpath(".//h3 | .//*[@itemprop='name']")
-                images = anchor.xpath(".//img/@alt")
-                title = visible_text(titles[0]) if titles else (images[0] if images else anchor.get("title") or visible_text(anchor))
-                title = re.sub(r"^(?:voir le produit|en savoir plus sur)\s+", "", clean(title), flags=re.I)
-                if enseigne != "ManoMano":
-                    url = urlsplit(url)._replace(query="").geturl()
-                found[url] = record(enseigne, page, label, "top", len(found) + 1, titre=title, url=url,
-                                    prix=card_price(anchor), rayon=category or None)
-            rows.extend(found.values())
-        if enseigne == "ManoMano":
-            break
-    return rows
-
-
 PARSERS = {
     "Castorama": parse_castorama, "Brico Dépôt": parse_bricodepot, "E.Leclerc": parse_leclerc,
     "Bricozor": parse_bricozor,
@@ -540,7 +436,7 @@ PARSERS = {
 
 def page_rows(markup, page, enseigne, rayon=None):
     document = html.fromstring(markup)
-    parser = PARSERS.get(enseigne, parse_generic)
+    parser = PARSERS[enseigne]
     rows = parser(document, page, enseigne, rayon)
     domain = ENSEIGNES[enseigne]["domaine"]
     unique, seen = [], set()
