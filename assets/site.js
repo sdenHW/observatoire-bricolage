@@ -26,7 +26,7 @@
   addEventListener("appinstalled", () => { if (install) install.hidden = true; });
 
   const state = document.querySelector(".offline-state");
-  const net = () => { if (state) state.textContent = navigator.onLine ? "" : "Hors connexion : version enregistrée"; };
+  const net = () => { if (state) state.innerHTML = navigator.onLine ? "" : (state.dataset.icon || "") + "Hors connexion : version enregistrée"; };
   addEventListener("online", net);
   addEventListener("offline", net);
   net();
