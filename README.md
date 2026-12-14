@@ -27,7 +27,8 @@ dans l'en-tête (Chrome, Edge), ou **Partager → Sur l'écran d'accueil** sur i
 - Le service worker (`sw.js`, généré à chaque construction) garde en cache le site et les 8 dernières
   semaines : elles restent consultables hors connexion. Les pages sont toujours demandées au réseau
   d'abord, pour afficher le rapport le plus récent dès qu'une connexion est disponible.
-- Le design est entièrement responsive (dès 360 px de large) et suit le mode clair ou sombre de l'appareil.
+- Le design est entièrement responsive (dès 360 px de large) s'affiche en clair par défaut. Le bouton **Mode sombre** en bas de page bascule
+  l'affichage ; le choix est mémorisé sur l'appareil.
 
 ## Sources
 

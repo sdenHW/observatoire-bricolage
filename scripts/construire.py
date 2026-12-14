@@ -136,8 +136,8 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{e(title)} · {APP}</title>
   <meta name="description" content="Veille concurrentielle hebdomadaire du bricolage en France : prix, promotions, marques et temps forts des enseignes.">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a2616" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff">
+  <script>try{{if(localStorage.getItem("theme")==="dark"){{document.documentElement.dataset.theme="dark";document.querySelector('meta[name="theme-color"]').content="#1a2616"}}}}catch(e){{}}</script>
   <link rel="manifest" href="{depth}manifest.webmanifest">
   <link rel="icon" href="{depth}icones/icone-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="{depth}icones/apple-touch-icon.png">
@@ -164,6 +164,7 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
     <span>{APP} · veille des pages publiques, sans volume de vente</span>
     <span class="offline-state" aria-live="polite" data-icon='{icon("horsligne", "ic sm")}'></span>
     <a href="{depth}methodologie.html">Méthodologie et limites</a>
+    <button class="theme-toggle" type="button" aria-pressed="false">{icon("lune", "ic moon")}{icon("soleil", "ic sun")}<span>Mode sombre</span></button>
   </footer>
   <div class="tip" role="status" hidden></div>
 </body>

@@ -1,6 +1,6 @@
 /* Observatoire Bricolage : feuille de style unique, clair et sombre selon le système. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --lime: #78be20;
   --green: light-dark(#3d7a0c, #9bd35a);  /* vert profond de la même teinte que la marque */
   --green-soft: light-dark(#f4f9ec, #172214);
@@ -26,6 +26,7 @@
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
+:root[data-theme="dark"] { color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 120px; }
@@ -278,6 +279,11 @@ td.best { font-weight: 800; background: var(--green-soft); }
 .foot { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; padding-block: 28px;
   padding-bottom: max(28px, env(safe-area-inset-bottom)); background: var(--tint); color: var(--muted); font-size: 14px; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+.theme-toggle:hover { border-color: var(--lime); }
+.theme-toggle .sun, :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .sun { display: inline; }
 .offline-state:not(:empty) { display: inline-flex; align-items: center; gap: 6px; align-self: center; padding: 2px 10px; border-radius: 999px; background: var(--s4); color: #1c1400; font-weight: 700; }
 .tip { position: fixed; z-index: 40; max-width: min(320px, 90vw); padding: 8px 12px; border-radius: 10px; pointer-events: none;
   background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1.4; box-shadow: 0 6px 24px rgb(0 0 0 / .18); }
