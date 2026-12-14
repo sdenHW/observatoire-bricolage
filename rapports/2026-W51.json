@@ -1,0 +1,313 @@
+{
+  "semaine": "2026-W51",
+  "collecte": "2026-12-14T21:33:27+01:00",
+  "couverture": {
+    "Castorama": {
+      "etat": "ok",
+      "pages": 2,
+      "signaux": 8
+    },
+    "Brico Dépôt": {
+      "etat": "ok",
+      "pages": 2,
+      "signaux": 0
+    },
+    "Bricomarché": {
+      "etat": "ok",
+      "pages": 2,
+      "signaux": 0
+    },
+    "Mr.Bricolage": {
+      "etat": "ok",
+      "pages": 2,
+      "signaux": 0
+    },
+    "ManoMano": {
+      "etat": "ok",
+      "pages": 2,
+      "signaux": 110
+    }
+  },
+  "classement": [
+    {
+      "produit": "Carrera – Radiateur Électrique Blanc 1000W – Thermostat LCD Ecopilote – Inertie Céramique – Certification NF",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Carrera – Radiateur Électrique Blanc 1000W – Thermostat LCD Ecopilote – Inertie Céramique – Certification NF",
+          "produit_url": "https://www.manomano.fr/p/carrera-radiateur-a-inertie-ceramique-2000w-horizontal-et-bombe-78641007?model_id=10120935",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Colonne de douche thermostatique GROHE XXL Cube 250 + Douchette 2 jets - Chromé",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Colonne de douche thermostatique GROHE XXL Cube 250 + Douchette 2 jets - Chromé",
+          "produit_url": "https://www.manomano.fr/p/grohe-colonne-de-douche-thermostatique-xxl-cube-250-douchette-2-jets-chrome-26696022-53534700?model_id=52753949",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Cuisine complète VIKI BOIS chêne 300 cm avec colonne four 9 éléments 18 mm",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Cuisine complète VIKI BOIS chêne 300 cm avec colonne four 9 éléments 18 mm",
+          "produit_url": "https://www.manomano.fr/p/cuisine-complete-viki-bois-chene-300-cm-avec-colonne-four-9-elements-18-mm-89071582?model_id=94768533",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Dalle LED 600x600 40W lot de 12 pcs Blanc Neutre 4000k Haute",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Dalle LED 600x600 40W lot de 12 pcs Blanc Neutre 4000k Haute",
+          "produit_url": "https://www.manomano.fr/p/dalle-led-600x600-40w-lot-de-12-pcs-blanc-froid-6000k-haute-luminosite-plusieurs-modeles-disponibles-9665444?model_id=9665448",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Echelle transformable 3 plans 3x7 marches - Hauteur de travail max 5,8m - 2443607",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Echelle transformable 3 plans 3x7 marches - Hauteur de travail max 5,8m - 2443607",
+          "produit_url": "https://www.manomano.fr/p/platinium-transformable-2-plans-185604?model_id=185612",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "ETI Interrupteur différentiel EFI-P2, 2 pôles, 25A, 0,3A, type A, non temporisé",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "ETI Interrupteur différentiel EFI-P2, 2 pôles, 25A, 0,3A, type A, non temporisé",
+          "produit_url": "https://www.manomano.fr/p/eti-interrupteur-differentiel-efi-p2-2-poles-25a-03a-type-a-non-temporise-88031840?model_id=93602043",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Iztoss – Tapis shaggy 160x220cm – Tapis moelleux épais antidérapant pour salon, chambre ou couloir – Épaisseur 3.5cm, entretien facile",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Iztoss – Tapis shaggy 160x220cm – Tapis moelleux épais antidérapant pour salon, chambre ou couloir – Épaisseur 3.5cm, entretien facile",
+          "produit_url": "https://www.manomano.fr/p/tapis-160x230cm-tapis-salon-en-peluche-epaisse-ultra-douce-antiderapant-pour-salon-chambre-ou-couloir-grand-tapis-de-sol-a-poils-longs-89521784?model_id=95244398",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Perceuse visseuse à percussion 18V 42 Nm - MAKITA - 2 batteries 18v 2ah BL1820G + chargeur + 74 pièces - HP488DAEX1",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Perceuse visseuse à percussion 18V 42 Nm - MAKITA - 2 batteries 18v 2ah BL1820G + chargeur + 74 pièces - HP488DAEX1",
+          "produit_url": "https://www.manomano.fr/p/perceuse-visseuse-a-percussion-18v-42-nm-makita-2-battbl1820g-chargeur-74-pieces-hp488daex1-51289800?model_id=53194792",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Scheppach Fendeur de bûches horizontal HL760LS - 2200W - 230V - Fendeur de bois de chauffage hydraulique - Support inclus - Puissance de fendage 7 T - Longueur de fendage 520 mm",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Scheppach Fendeur de bûches horizontal HL760LS - 2200W - 230V - Fendeur de bois de chauffage hydraulique - Support inclus - Puissance de fendage 7 T - Longueur de fendage 520 mm",
+          "produit_url": "https://www.manomano.fr/p/fendeur-de-buches-electrique-horizontal-7t-avec-support-2200w-scheppach-hl760ls-40985748?model_id=33942221",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Sèche-serviettes électrique à inertie fluide inaltérable 1750W blanc (dont soufflerie 1000W), Sauter Marapi 2",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "Castorama",
+          "titre": "Sèche-serviettes électrique à inertie fluide inaltérable 1750W blanc (dont soufflerie 1000W), Sauter Marapi 2",
+          "produit_url": "https://www.castorama.fr/seche-serviettes-electrique-a-inertie-fluide-inalterable-1750w-blanc-dont-soufflerie-1000w-sauter-marapi-2/3410532200781_CAFR.prd",
+          "url": "https://www.castorama.fr/",
+          "signal": "Nos meilleures ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "SOMFY - Motorisation portail battant Lockyvia Essential Connect - Pilotable à distance avec smartphone et assistants vocaux - 1241960",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "SOMFY - Motorisation portail battant Lockyvia Essential Connect - Pilotable à distance avec smartphone et assistants vocaux - 1241960",
+          "produit_url": "https://www.manomano.fr/p/pack-de-motorisation-portail-battant-lockyvia-essential-connect-avec-kit-de-connectivit-somfy-1241960-40304487?model_id=45551693",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Traitement professionnel concentré DALEP 2100 - 20 L - L : 560 mm - H : 960 mm",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Traitement professionnel concentré DALEP 2100 - 20 L - L : 560 mm - H : 960 mm",
+          "produit_url": "https://www.manomano.fr/p/fongicide-et-antimousse-professionnel-concentre-dalep-2100-bidon-de-5-litres-121005-30825645?model_id=3517990",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Trappe de grenier pour une ouverture de 70x110cm - DWK70X110",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Trappe de grenier pour une ouverture de 70x110cm - DWK70X110",
+          "produit_url": "https://www.manomano.fr/p/trappe-de-comble-plusieurs-tailles-disponibles-3058857?model_id=3058863",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "produit": "Aluson – Ruban LED 230V 50m 10W/m IP65 4000K – Éclairage chantier extérieur – Résistant aux intempéries et chocs – Compatible avec prises secteur",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Aluson – Ruban LED 230V 50m 10W/m IP65 4000K – Éclairage chantier extérieur – Résistant aux intempéries et chocs – Compatible avec prises secteur",
+          "produit_url": "https://www.manomano.fr/p/ruban-led-de-chantier-230v-50m-10wm-4000k-avec-transfo-v3-82358665?model_id=87179527",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "produit": "Arrêt bloc volet 9200 MONIN - MONIN",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Arrêt bloc volet 9200 MONIN - MONIN",
+          "produit_url": "https://www.manomano.fr/p/arret-volet-poignee-rallonge-blanc-monin-56899?model_id=3902215",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "produit": "Caniveau invisible CONNECTO - Longueur : 50 cm- réf : CAB510AFR - NICOLL",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Caniveau invisible CONNECTO - Longueur : 50 cm- réf : CAB510AFR - NICOLL",
+          "produit_url": "https://www.manomano.fr/p/caniveau-invisible-connecto-caniveau-invisible-connecto-51666364?model_id=53650654",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "produit": "Carrelage sol/mur effet marbre noir doré MAGNIFIQUE BLACK l.60 x L.120 cm Brillant LIMCARO - Prix au m² - Colis 2,16 m²",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Carrelage sol/mur effet marbre noir doré MAGNIFIQUE BLACK l.60 x L.120 cm Brillant LIMCARO - Prix au m² - Colis 2,16 m²",
+          "produit_url": "https://www.manomano.fr/p/carrelage-sol-mur-effet-marbre-noir-magnifique-black-l60-x-l120-cm-brillant-limcaro-213631227?model_id=215558515",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "produit": "Gisam – Niveau laser 4x360° avec trépied – Laser vert haute luminosité – 16 lignes – Autonome 8h – Étanchéité IP54 – Télécommande – Système de nivellement automatique",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Gisam – Niveau laser 4x360° avec trépied – Laser vert haute luminosité – 16 lignes – Autonome 8h – Étanchéité IP54 – Télécommande – Système de nivellement automatique",
+          "produit_url": "https://www.manomano.fr/p/niveau-laser-a-reticule-avec-trepiedlaser-4d-multifonctionnel-avec-16-lignes-2-4800-batterie-li-ion-avec-port-de-charge-type-c-peut-etre-utilise-dans-la-construction-la-decoration-le-placement-d-86334419?model_id=91651395",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "produit": "HATTORO S100 abri de jardin en métal avec cadre au sol 213 × 117 × 185 cm (L x P x H) 3,6 m³ toit à pignon gris clair",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "HATTORO S100 abri de jardin en métal avec cadre au sol 213 × 117 × 185 cm (L x P x H) 3,6 m³ toit à pignon gris clair",
+          "produit_url": "https://www.manomano.fr/p/hattoro-s100-abri-de-jardin-en-metal-avec-cadre-au-sol-213-117-185-cm-l-x-p-x-h-36-m-toit-a-pignon-vert-89844747?model_id=36250838",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "produit": "Kit 7 outils XR 18V - DEWALT - avec 3 batteries 18V 5,0 Ah - chargeur - 3 T-Stack - DCK706P3T-QW",
+      "score": 1,
+      "sources": [
+        {
+          "enseigne": "ManoMano",
+          "titre": "Kit 7 outils XR 18V - DEWALT - avec 3 batteries 18V 5,0 Ah - chargeur - 3 T-Stack - DCK706P3T-QW",
+          "produit_url": "https://www.manomano.fr/p/pack-outils-xr-18v-dewalt-avec-3-batteries-18v-50-ah-chargeur-3-t-stack-dck706p3t-qw-87174972?model_id=92528684",
+          "url": "https://www.manomano.fr/bs",
+          "signal": "Nos top ventes",
+          "position": 2
+        }
+      ]
+    }
+  ]
+}
