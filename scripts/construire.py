@@ -69,39 +69,121 @@ def hero(title, description, label, action="", meta=""):
 </div></section>"""
 
 
-def infographic(report, standalone=False):
+ICONS = {
+    "chart": '<path d="M3 3v18h18M8 16v-3m5 3V9m5 7V5"/>',
+    "store": '<path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M9 20v-6h6v6"/>',
+    "layers": '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+    "trophy": '<path d="M8 4h8v8a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 4v4m-4 0h8"/>',
+    "grid": '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    "external": '<path d="M13 5h6v6m0-6-9 9M9 5H5v14h14v-4"/>',
+}
+
+
+def icon(name):
+    return (f'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" '
+            f'aria-hidden="true" focusable="false">{ICONS[name]}</svg>')
+
+
+def overview(report):
+    if not report:
+        return ""
+    items = report["classement"]
+    total, stores = len(items), len(ENSEIGNES)
+    visited = sum(row["pages"] > 0 for row in report["couverture"].values())
+    shared = sum(item["score"] > 1 for item in items)
+    metrics = [
+        ("chart", str(total), "Produit classé" if total == 1 else "Produits classés"),
+        ("store", f"{visited}/{stores}", "Enseignes consultées"),
+        ("layers", str(shared), "Produits cités par plusieurs enseignes"),
+    ]
+    cards = "".join(
+        f'<div class="metric"><span class="icon-tile">{icon(symbol)}</span>'
+        f'<div><dt>{label}</dt><dd>{value}</dd></div></div>'
+        for symbol, value, label in metrics
+    )
+    if not items:
+        return f'<section class="overview" aria-labelledby="titre-synthese"><h2 id="titre-synthese">À retenir</h2><dl class="metrics">{cards}</dl></section>'
+
+    counts = dict.fromkeys(ENSEIGNES, 0)
+    for item in items:
+        for source in item["sources"]:
+            counts[source["enseigne"]] += 1
+    ordered_counts = sorted(counts.items(), key=lambda row: -row[1])
+    bars = "".join(
+        f'<li><span>{escape(name)}</span><meter min="0" max="{total}" value="{count}" '
+        f'aria-label="{escape(name)} : {count} produit{"s" if count != 1 else ""} sur {total}"></meter>'
+        f'<strong>{count}</strong></li>'
+        for name, count in ordered_counts
+    )
+    first, first_count = ordered_counts[0]
+    if first_count > ordered_counts[1][1]:
+        insight = (f'<strong>{escape(first)}</strong> est citée pour '
+                   f'<strong>{first_count} produit{"s" if first_count != 1 else ""} sur {total}</strong>.')
+    else:
+        ties = [name for name, count in ordered_counts if count == first_count]
+        if len(ties) == stores:
+            insight = f'Les {stores} enseignes sont à égalité, avec <strong>{first_count} sur {total}</strong> chacune.'
+        else:
+            names = ", ".join(ties[:-1]) + f" et {ties[-1]}"
+            insight = (f'<strong>{escape(names)}</strong> sont à égalité, avec '
+                       f'<strong>{first_count} sur {total}</strong> chacune.')
+    note = ("Chaque produit de cette édition apparaît chez une seule enseigne dans le relevé."
+            if not shared else "Un même produit peut apparaître dans plusieurs barres.")
+    highlights = "".join(
+        f'<li><span class="rank-number" aria-hidden="true">{i:02}</span><div>'
+        f'<a href="{escape(item["sources"][0]["produit_url"], quote=True)}">{escape(item["produit"])}</a>'
+        f'<small>{escape(" · ".join(source["enseigne"] for source in item["sources"]))}</small></div></li>'
+        for i, item in enumerate(items[:3], 1)
+    )
+    return f"""<section class="overview" aria-labelledby="titre-synthese">
+      <h2 id="titre-synthese">À retenir</h2>
+      <dl class="metrics">{cards}</dl>
+      <div class="insights">
+        <section class="panel spotlight">
+          <h3>{icon("trophy")} {("Les 3 premiers du classement" if len(items) >= 3 else "En tête du classement")}</h3>
+          <ol class="highlights">{highlights}</ol>
+        </section>
+        <section class="panel distribution">
+          <h3>{icon("chart")} Produits cités par enseigne</h3>
+          <p class="insight">{insight}</p>
+          <ul class="bars">{bars}</ul>
+          <p class="data-note">{note}</p>
+        </section>
+      </div>
+    </section>"""
+
+
+def infographic(report, expanded=False):
     items = report["classement"] if report else []
     if not items:
         message = ("Aucun produit avec un signal explicite sur les pages consultées."
                    if report else "La première collecte alimentera le classement hebdomadaire.")
-        body = f"""<div class="empty">
-          <span class="empty-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        return f"""<section class="panel empty" id="classement" aria-label="Classement">
+          <span class="icon-tile">{icon("grid")}</span>
           <strong>Aucun produit classé</strong><p>{message}</p>
-        </div>"""
-    else:
-        entries = []
-        for item in items:
-            score = item["score"]
-            links = ", ".join(
-                f'<a href="{escape(source["url"], quote=True)}" '
-                f'title="{escape(source["signal"], quote=True)} · position {source["position"]}">'
-                f'{escape(source["enseigne"])}</a>'
-                for source in item["sources"]
-            )
-            product_url = escape(item["sources"][0]["produit_url"], quote=True)
-            entries.append(f"""<li>
-              <div class="product"><strong><a href="{product_url}">{escape(item["produit"])}</a></strong><span>{links}</span></div>
-              <div class="measure"><meter min="0" max="{len(ENSEIGNES)}" value="{score}"
-                aria-label="{score} enseignes sur {len(ENSEIGNES)}"></meter>
-                <span>{score}/{len(ENSEIGNES)}</span></div>
-            </li>""")
-        body = '<ol class="ranking">' + "\n".join(entries) + '</ol>'
-    heading = "h1" if standalone else "h2"
+        </section>"""
+    entries = []
+    for position, item in enumerate(items, 1):
+        links = "".join(
+            f'<a href="{escape(source["url"], quote=True)}" class="source" '
+            f'title="{escape(source["signal"], quote=True)} · position {source["position"]}">'
+            f'{escape(source["enseigne"])} {icon("external")}</a>'
+            for source in item["sources"]
+        )
+        product_url = escape(item["sources"][0]["produit_url"], quote=True)
+        entries.append(f"""<li class="product-card">
+          <span class="rank-number">N° {position:02}</span>
+          <strong><a href="{product_url}">{escape(item["produit"])}</a></strong>
+          <div class="sources">{links}</div>
+        </li>""")
+    open_attribute = " open" if expanded else ""
     return f"""<section class="panel chart" id="classement" aria-labelledby="titre-classement">
-      <div class="panel-head"><div class="eyebrow">Infographie hebdomadaire</div>
-      <{heading} id="titre-classement">Top {LIMIT} des produits repérés</{heading}>
-      <p>Nombre d’enseignes ayant affiché un signal public de popularité pour chaque produit.</p></div>
-      {body}
+      <h2 id="titre-classement" class="panel-heading">{icon("grid")} Produits et sources</h2>
+      <details class="product-details"{open_attribute}>
+        <summary>{len(items)} produit{"s" if len(items) != 1 else ""} classé{"s" if len(items) != 1 else ""}<span class="disclosure" aria-hidden="true"></span></summary>
+        <ol class="ranking">{"".join(entries)}</ol>
+      </details>
     </section>"""
 
 
@@ -132,35 +214,17 @@ def methodology():
     </section>"""
 
 
-def dashboard(report, action=""):
-    edition = ""
-    if report:
-        edition = f'<p class="edition">Relevé du {short_date(report)} {action}</p>'
+def dashboard(report, action="", expanded=False):
+    edition = f'<p class="edition">Relevé du {short_date(report)} {action}</p>' if report else ""
     return f"""<div class="wrap dashboard">
-      <div class="section-bar"><h2>Vue d’ensemble</h2>{edition}</div>
-      <div class="dashboard-grid">
-        {infographic(report)}
-        <aside aria-label="Périmètre et méthode">
-          <section class="panel scope"><h2>Enseignes suivies</h2>{retailers(report)}</section>
-          {methodology()}
-        </aside>
-      </div>
+      <div class="section-bar">{edition}</div>
+      {overview(report)}
+      {infographic(report, expanded)}
+      <aside class="report-context" aria-label="Périmètre et méthode">
+        <section class="panel scope"><h2>{icon("store")} Enseignes suivies</h2>{retailers(report)}</section>
+        {methodology()}
+      </aside>
     </div>"""
-
-
-def describe(report):
-    count = len(report["classement"])
-    observed = sum(row["etat"] != "indisponible" for row in report["couverture"].values())
-    text = (f"{count} produit{'s' if count != 1 else ''} classé{'s' if count != 1 else ''} "
-            f"sur les pages accessibles de {observed} enseigne{'s' if observed != 1 else ''}.")
-    if report["classement"]:
-        lead = report["classement"][0]
-        if count > 1 and lead["score"] > report["classement"][1]["score"]:
-            text += f" {escape(lead['produit'])} arrive en tête ({lead['score']}/{len(ENSEIGNES)} enseignes)."
-    with_signals = sum(row["signaux"] > 0 for row in report["couverture"].values())
-    if with_signals:
-        text += f" Des signaux de popularité ont été relevés chez {with_signals} enseigne{'s' if with_signals != 1 else ''}."
-    return text
 
 
 def load_reports(directory):
@@ -200,12 +264,12 @@ def build(directory, output):
 
     title = "La veille bricolage"
     if latest:
-        intro = describe(latest)
+        intro = "Les produits repérés dans les sélections et classements publics des enseignes de bricolage."
         label = week_label(latest)
         action = (f'<a class="button" href="rapports/{latest["semaine"]}/index.html">Consulter le rapport '
                   '<span aria-hidden="true">↗</span></a>')
         graphic = f'<a href="rapports/{latest["semaine"]}/infographie.html">Ouvrir l’infographie</a>'
-        meta = f'<div class="hero-meta">Publié le {short_date(latest)}</div>'
+        meta = ""
     else:
         intro = ("Les signaux publics de popularité des produits de bricolage "
                  "relevés chaque lundi auprès de cinq enseignes françaises.")
@@ -233,11 +297,14 @@ def build(directory, output):
         base = f'rapports/{report["semaine"]}'
         jump = '<a class="button" href="infographie.html">Ouvrir l’infographie <span aria-hidden="true">↗</span></a>'
         write(f"{base}/index.html", page(label, hero(
-            label, describe(report), "Rapport hebdomadaire", jump
-        ) + dashboard(report), "../../", "archives"))
+            label, "Les signaux publics de popularité relevés cette semaine.", "Rapport hebdomadaire", jump
+        ) + dashboard(report, expanded=True), "../../", "archives"))
+        graphic_title = f"Top {LIMIT} bricolage"
+        back = '<a class="button" href="index.html">Consulter le rapport</a>'
         write(f"{base}/infographie.html", page(f"Infographie · {label}",
-              f'<div class="wrap archive-content"><p class="edition"><a href="index.html">{label}</a>'
-              f' · Relevé du {short_date(report)}</p>{infographic(report, standalone=True)}</div>', "../../"))
+              hero(graphic_title, "Les produits repérés dans les sélections et classements publics.",
+                   f"Infographie · {label}", back)
+              + dashboard(report, expanded=True), "../../"))
 
 
 if __name__ == "__main__":
