@@ -37,12 +37,14 @@ dans l'en-tête (Chrome, Edge), ou **Partager → Sur l'écran d'accueil** sur i
 | Brico Dépôt | Sélections de l'accueil (données Nuxt embarquées) : prix, prix barré, EAN, marque, étiquettes |
 | E.Leclerc | 5 pages rayons : prix, prix barré, EAN, marque, note, avis, vendeur (marketplace) |
 | Bricozor | Top des ventes, nouveautés et sélection de l'accueil : prix, marque |
+| Lidl | 3 pages rayons (outils sans fil, chauffage, boîtes à outils) : prix, ancien prix, marque (Parkside, Tronic…) |
+| Action | 2 pages rayons (éclairage, outils) : prix, EAN, nombre d'avis |
 
 Rayons comparés : perceuses-visseuses, radiateurs électriques, nettoyeurs haute pression, ampoules LED,
 boîtes et coffrets à outils. Ils se configurent dans `RAYONS` (`scripts/veille.py`), avec pour chaque rayon
 des mots-clés qui écartent les accessoires listés par certaines pages.
 
-Weldom, Lapeyre, Bricorama, L'Entrepôt du Bricolage, Bricoman (devenu Tecnomat), Brico Cash et Cdiscount
+Carrefour, Auchan, Conforama, Intermarché, Weldom, Lapeyre, Bricorama, L'Entrepôt du Bricolage, Bricoman (devenu Tecnomat), Brico Cash et Cdiscount
 renvoient une protection anti-robot (Cloudflare, Incapsula, captcha) : ils ne sont pas collectés, et le
 collecteur ne cherche pas à contourner ces protections. ManoMano, Bricomarché et Mr.Bricolage ont été retirés
 en décembre 2026 : ManoMano refuse le robot (HTTP 403) y compris depuis GitHub Actions, et les deux autres
