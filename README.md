@@ -1,37 +1,75 @@
 # Observatoire Bricolage
 
-Site GitHub Pages consacré à la veille concurrentielle du bricolage en France.
-Il présente le dernier rapport, une infographie HTML par semaine et les archives.
-Le périmètre couvre Castorama, Brico Dépôt, Bricomarché, Mr.Bricolage et ManoMano.
+Site GitHub Pages de veille concurrentielle du bricolage en France. Chaque lundi, il relève les produits affichés
+par les enseignes (prix, prix barré, marque, code EAN, note, vendeur, badges) et publie un tableau de bord :
+
+- **Synthèse** : chiffres clés et phrase de lecture générée automatiquement.
+- **Enseignes** : volume relevé, prix médian, part de promotions, remise moyenne, note moyenne, part de vendeurs tiers.
+- **Prix par rayon** : fourchettes de prix (min, quartiles, médiane, max) sur un panier de rayons comparés.
+- **Duels de prix** : produits identiques (même code EAN) vendus par plusieurs enseignes, avec l'écart de prix.
+- **Promotions** : part de produits à prix barré, profondeur et distribution des remises, plus fortes remises.
+- **Marques** : marques les plus visibles, réparties par enseigne.
+- **Meilleures ventes** : listes « meilleures ventes » de chaque enseigne.
+- **Temps forts** : titres de section des pages d'accueil, classés par thème (Noël, chauffage, prix, projets…).
+- **Évolution** : variations de prix produit par produit et tendance promotionnelle, dès la deuxième semaine.
+- **Produits** : explorateur filtrable et triable, export CSV.
+
+Leroy Merlin est volontairement exclu du périmètre.
+
+## Sources
+
+| Enseigne | Données relevées |
+|---|---|
+| Castorama | Meilleures ventes de l'accueil et 5 pages rayons : prix, prix barré, EAN, note, avis, vendeur, badges |
+| Brico Dépôt | Sélections de l'accueil (données Nuxt embarquées) : prix, prix barré, EAN, marque, étiquettes |
+| E.Leclerc | 5 pages rayons : prix, prix barré, EAN, marque, note, avis, vendeur (marketplace) |
+| Bricozor | Top des ventes, nouveautés et sélection de l'accueil : prix, marque |
+| ManoMano | Meilleures ventes par catégorie (`/bs`) et accueil |
+| Bricomarché, Mr.Bricolage | Accueil : meilleures ventes et données schema.org si présentes dans le HTML |
+
+Rayons comparés : perceuses-visseuses, radiateurs électriques, nettoyeurs haute pression, ampoules LED,
+boîtes et coffrets à outils. Ils se configurent dans `RAYONS` (`scripts/veille.py`), avec pour chaque rayon
+des mots-clés qui écartent les accessoires listés par certaines pages.
+
+Weldom, Lapeyre, Bricorama, L'Entrepôt du Bricolage, Bricoman (devenu Tecnomat), Brico Cash et Cdiscount
+renvoient une protection anti-robot (Cloudflare, Incapsula, captcha) : ils ne sont pas collectés, et le
+collecteur ne cherche pas à contourner ces protections. ManoMano, Bricomarché et Mr.Bricolage peuvent répondre
+différemment selon l'adresse IP. Leur état est affiché dans chaque rapport.
+
+## Collecte
+
+- Seul le HTML public est lu : pas de compte, pas d'API privée. Le robot s'identifie (`ObservatoireBricolage`),
+  respecte `robots.txt`, reste sur le domaine officiel et espace ses requêtes d'au moins 1,5 seconde.
+- Un refus HTTP 403 ou 429 arrête la collecte de l'enseigne pour la semaine. Si toutes les enseignes sont
+  inaccessibles, le script échoue et le dernier rapport reste publié.
+- Les observations sont archivées dans `rapports/AAAA-WNN.json` (format version 2). Les indicateurs sont
+  recalculés à chaque construction du site, ce qui permet de faire évoluer l'analyse sans perdre l'historique.
 
 ## Déployer sur GitHub Pages
 
-1. Dans **Settings → Pages → Build and deployment**, sélectionnez **GitHub Actions** comme source. Le dépôt public peut utiliser GitHub Pages et les runners Linux standard de GitHub Actions sans abonnement payant. Le projet utilise Python et deux bibliothèques libres. Aucun secret d’API n’est requis.
-2. Fusionnez la pull request dans `main`. Le workflow **Veille et publication Pages** publie le site à chaque push sur cette branche. L’URL est affichée dans le job de publication et dans les paramètres Pages.
-3. Pour déclencher un nouveau relevé immédiatement, utilisez **Actions → Veille et publication Pages → Run workflow** sur `main` avec **Lancer la collecte avant de publier** cochée. Décochez cette option pour republier les rapports présents dans le dépôt.
+1. Dans **Settings → Pages → Build and deployment**, sélectionnez **GitHub Actions** comme source.
+2. Le workflow **Veille et publication Pages** publie le site à chaque push sur `main`.
+3. Pour lancer un relevé immédiatement : **Actions → Veille et publication Pages → Run workflow**, avec
+   **Lancer la collecte avant de publier** cochée.
 
-Les créneaux GitHub Actions de 7 h et 8 h UTC couvrent les deux décalages de Paris. Le script sélectionne celui qui correspond au lundi à 9 h, heure locale. GitHub peut retarder un démarrage et suspendre les planifications d’un dépôt public inactif pendant 60 jours.
-
-Le workflow archive les observations dans `rapports/AAAA-WNN.json` sur la branche principale, avec le jeton automatique `GITHUB_TOKEN` et la permission `contents: write`. Une nouvelle collecte dans la même semaine met à jour son rapport. La publication suit dans la même exécution. Si une règle de protection interdit les commits de GitHub Actions sur la branche principale, l’archivage échoue et le site déjà publié reste disponible. Après un conflit avec un push concurrent, relancez le workflow.
-
-## Collecte et classement
-
-- Les pages d’accueil et les pages complémentaires figurent dans `PAGES` dans `scripts/veille.py`. Le scraper lit uniquement le HTML public des domaines autorisés, avec un User-Agent compatible et identifié, un contrôle de `robots.txt`, des requêtes espacées et des délais bornés. Un refus HTTP ou une limitation de débit interrompt la collecte de l’enseigne pour cette exécution.
-- Un produit entre dans le classement quand sa carte apparaît dans un bloc explicitement étiqueté « Meilleures ventes », « Top ventes » ou équivalent. Les sélecteurs ciblent les blocs identifiés dans le HTML. Une liste JavaScript dont le contenu ne figure pas dans le HTML peut ne produire aucune observation. Les promotions et les recommandations seules sont écartées.
-- Les intitulés identiques après normalisation des accents, de la casse et de la ponctuation sont regroupés. Chaque enseigne apporte un point au maximum. La meilleure position d’affichage dans une liste, puis l’ordre alphabétique, départagent les égalités. La position d’affichage est un ordre de relevé des cartes. Les scores et les positions ne fournissent aucun volume de vente.
-- Le rapport conserve jusqu’à 20 produits, les liens vers les pages et fiches sources, la date de collecte et la couverture par enseigne. Zéro signal indique que les pages lues n’ont fourni aucun bloc exploitable. Si les cinq enseignes sont indisponibles, le script échoue et conserve le dernier rapport.
+Les créneaux de 7 h et 8 h UTC couvrent les deux décalages horaires de Paris : le script garde celui qui
+correspond au lundi 9 h, heure locale. Le workflow enregistre le rapport sur `main` avec le jeton `GITHUB_TOKEN`.
 
 ## Tester et développer en local
-
-Python 3.12 est utilisé dans GitHub Actions.
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python scripts/construire.py
+python scripts/veille.py                 # collecte (option --enseigne pour en cibler une)
+python scripts/construire.py             # génère _site/
 python -m http.server 3000 --directory _site
 ```
 
-Ouvrez `http://localhost:3000`. La construction et les tests fonctionnent hors ligne une fois les bibliothèques installées. Pour actualiser les rapports à partir des sites publics, exécutez `python scripts/veille.py` avant la construction. L’infographie se trouve à `rapports/AAAA-WNN/infographie.html` dans la sortie du générateur et dispose d’une mise en page pour l’impression PDF depuis le navigateur.
+| Fichier | Rôle |
+|---|---|
+| `scripts/veille.py` | Collecte : client poli, extracteurs par enseigne, rapport JSON |
+| `scripts/analyse.py` | Indicateurs : statistiques, duels EAN, thèmes, évolution |
+| `scripts/construire.py` | Site statique : graphiques SVG, explorateur, export CSV, archives |
+| `assets/site.css`, `assets/site.js` | Thème clair et sombre, infobulles, filtres et tri |
