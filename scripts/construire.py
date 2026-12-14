@@ -105,7 +105,7 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
   <title>{e(title)} · {APP}</title>
   <meta name="description" content="Veille concurrentielle hebdomadaire du bricolage en France : prix, promotions, marques et temps forts des enseignes.">
   <meta name="theme-color" content="#78be20" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1f0c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#1a2616" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="{depth}manifest.webmanifest">
   <link rel="icon" href="{depth}icones/icone-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="{depth}icones/apple-touch-icon.png">

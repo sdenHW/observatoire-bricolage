@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 VERT = (120, 190, 32)
-FORET = (3, 80, 16)
+FORET = (61, 122, 12)
 BLANC = (255, 255, 255)
 
 
