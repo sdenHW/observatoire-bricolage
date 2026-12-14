@@ -117,6 +117,28 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(item["liste"], "Nos solutions pour rester au chaud")
         self.assertEqual(item["badges"], ["Arrivages"])
 
+    def test_lidl_grid_data_gives_price_old_price_and_brand(self):
+        item = {"title": " Perceuse-visseuse sans fil 20 V", "fullTitle": "PARKSIDE® Perceuse-visseuse sans fil 20 V",
+                "brand": {"name": "PARKSIDE®"}, "price": {"price": 49.99, "oldPrice": 59.99}, "havingPrice": True,
+                "canonicalUrl": "/p/parkside-perceuse/p100409263"}
+        markup = f"<main><div data-grid-data='{json.dumps(item)}'></div></main>"
+        page = "https://www.lidl.fr/h/outils-sans-fil/h10067531"
+        rows, _ = page_rows(markup, page, "Lidl", "Perceuses-visseuses")
+        self.assertEqual((rows[0]["titre"], rows[0]["prix"], rows[0]["prix_barre"], rows[0]["marque"]),
+                         ("Perceuse-visseuse sans fil 20 V", 49.99, 59.99, "Parkside"))
+        self.assertEqual(rows[0]["url"], "https://www.lidl.fr/p/parkside-perceuse/p100409263")
+        self.assertEqual(page_rows(markup, "https://www.lidl.fr/", "Lidl")[0], [])
+
+    def test_action_card_gives_price_ean_and_reviews(self):
+        markup = """<main><div data-testid="product-card"><a data-testid="product-card-link" href="/fr-fr/p/3224761/ampoule-led/">
+          <img data-testid="product-card-image" srcset="https://asset.action.com/image/upload/w_128/3224761_8718964315352-111_01_x.webp 128w">
+          <span data-testid="product-card-title">Ampoule LED Philips</span><span data-testid="product-card-description">7 watts</span>
+          <span data-testid="product-card-rating">5 sur 5 (4)</span>
+          <span data-testid="product-card-price-whole">3</span><span data-testid="product-card-price-fractional">79</span></a></div></main>"""
+        rows, _ = page_rows(markup, "https://www.action.com/fr-fr/c/bricolage/eclairage/", "Action", "Ampoules LED")
+        self.assertEqual((rows[0]["titre"], rows[0]["prix"], rows[0]["ean"], rows[0]["avis"], rows[0]["marque"]),
+                         ("Ampoule LED Philips 7 watts", 3.79, "8718964315352", 4, "Philips"))
+
     def test_rows_outside_the_domain_are_dropped(self):
         markup = """<main><div data-testid="tile-carousel-wrapper"><h2>Top ventes</h2>
           <div data-testid="product"><a data-testid="product-link" href="https://example.com/x.prd">

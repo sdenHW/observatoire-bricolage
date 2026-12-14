@@ -33,22 +33,26 @@ ENSEIGNES = {
     "Brico Dépôt": {"domaine": "bricodepot.fr", "profil": "Discount bricolage", "pages": ("/",)},
     "E.Leclerc": {"domaine": "e.leclerc", "profil": "Hypermarché, rayons bricolage", "pages": ("/",)},
     "Bricozor": {"domaine": "bricozor.com", "profil": "Spécialiste quincaillerie en ligne", "pages": ("/",)},
+    "Lidl": {"domaine": "lidl.fr", "profil": "Discount alimentaire, gamme bricolage Parkside", "pages": ("/",)},
+    "Action": {"domaine": "action.com", "profil": "Discount non alimentaire", "pages": ("/fr-fr/",)},
 }
 
 # Panier de rayons comparés d'une enseigne à l'autre. « mots » garde les produits du
 # rayon, « exclus » écarte ceux dont le titre commence par un accessoire (« Pistolet pour nettoyeur… »).
 RAYONS = {
     "Perceuses-visseuses": {
-        "mots": r"perceuse|visseuse|perforateur|tournevis",
-        "exclus": r"foret|meche|embout|batterie seule|chargeur seul|support|adaptateur|mandrin seul",
+        "mots": r"perceuse|visseuse|perforateur|tournevis (?:electrique|sans fil)",
+        "exclus": r"foret|meche|embout|batterie seule|chargeur seul|support|adaptateur|mandrin seul|(?:set|jeu|coffret) de tournevis|mallette",
         "Castorama": "/outillage/outillage-electroportatif/perceuse-visseuse-perceuse-a-percussion-et-tournevis-sans-fil/cat_id_3796.cat",
         "E.Leclerc": "/cat/perceuse",
+        "Lidl": "/h/outils-sans-fil/h10067531",
     },
     "Radiateurs électriques": {
         "mots": r"radiateur|chauffage|convecteur|panneau rayonnant|seche[ -]serviettes?",
         "exclus": r"boitier|thermostat d ambiance|programmateur|support|robinet|pieds?\b|kit de|purgeur|fil pilote",
         "Castorama": "/chauffage-climatisation-et-ventilation/chauffage-electrique/radiateur-electrique/cat_id_316.cat",
         "E.Leclerc": "/cat/radiateur-electrique",
+        "Lidl": "/h/chauffer-refroidir/h10067566",
     },
     "Nettoyeurs haute pression": {
         "mots": r"nettoyeur",
@@ -61,12 +65,15 @@ RAYONS = {
         "exclus": r"guirlande|ruban|bandeau|projecteur|lampadaire|suspension|applique|plafonnier",
         "Castorama": "/luminaire-et-eclairage/ampoule/ampoule-led-fonctionnelle/cat_id_3356.cat",
         "E.Leclerc": "/cat/ampoule",
+        "Action": "/fr-fr/c/bricolage/eclairage/",
     },
     "Boîtes et coffrets à outils": {
         "mots": r"boite|coffret|caisse|malette|mallette|valise|servante|sac a outils|organiseur",
-        "exclus": r"bague|foret|embouts? seuls?",
+        "exclus": r"bague|foret|embouts? seuls?|(?:coffret|jeu|set) d ?(?:e )?(?:embouts|forets|meches)",
         "Castorama": "/outillage/outillage-a-main/coffret-et-boite-a-outils-complete/cat_id_4283.cat",
         "E.Leclerc": "/cat/boite-a-outils-complete",
+        "Lidl": "/h/boites-a-outils-sets-d-outillage/h10018978",
+        "Action": "/fr-fr/c/bricolage/outils/",
     },
 }
 
@@ -89,6 +96,7 @@ BRANDS = (
     "Titan", "Tolsen", "Wolfcraft", "Worx", "Xanlite", "Blyss", "Fartools", "Silverline", "Sencys", "Grohe",
     "Noirot", "Foxter", "Cooke & Lewis", "Airelec", "Acova", "Supra", "Heller", "Ribimex", "Parkside",
     "Lumos", "Calibor", "Bestherm", "Kalia", "Hyundai", "Scheppach", "Ferm", "Varo", "Valex", "Vitrex",
+    "Werckmann", "Brüder Mannesmann", "Keter", "LSC", "Grundig", "Bison", "Livarno", "Tronic", "Qbrick",
 )
 LIMIT_TOP = 25
 PRICE = re.compile(r"(\d{1,3}(?:[\s  .]?\d{3})*|\d+)\s*(?:[,.]\s*(\d{2}))?\s*€")
@@ -428,9 +436,62 @@ def parse_bricozor(document, page, enseigne, rayon=None):
     return rows
 
 
+# --- Lidl : données JSON de chaque vignette (data-grid-data) ----------------------
+
+def parse_lidl(document, page, enseigne, rayon=None):
+    rows = []
+    if not rayon:
+        return rows  # Accueil généraliste (alimentaire) : seuls ses temps forts sont retenus.
+    for node in document.xpath("//*[@data-grid-data]"):
+        try:
+            item = json.loads(node.get("data-grid-data"))
+        except ValueError:
+            continue
+        price = item.get("price") or {}
+        brand = item.get("brand") or {}
+        path = item.get("canonicalUrl") or item.get("canonicalPath")
+        if not item.get("havingPrice", True) or not path:
+            continue
+        rows.append(record(
+            enseigne, page, rayon, "rayon", len(rows) + 1,
+            titre=html.fromstring(item.get("title") or item.get("fullTitle") or "-").text_content(), url=urljoin(page, path),
+            prix=float(price["price"]) if isinstance(price.get("price"), (int, float)) else None,
+            prix_barre=float(price["oldPrice"]) if isinstance(price.get("oldPrice"), (int, float)) else None,
+            marque=re.sub(r"[®™]", "", brand.get("name") or "").strip() or None, vendeur="Lidl", rayon=rayon,
+            badges=["Offre du jour"] if item.get("dealOfDay") else [],
+        ))
+    return rows
+
+
+# --- Action : vignettes produit (data-testid) ---------------------------------------
+
+def parse_action(document, page, enseigne, rayon=None):
+    rows = []
+    if not rayon:
+        return rows  # Accueil généraliste : seuls ses temps forts sont retenus.
+    for card in document.xpath("//*[@data-testid='product-card']"):
+        link = card.xpath(".//a[@data-testid='product-card-link']/@href")
+        title = card.xpath(".//*[@data-testid='product-card-title']")
+        whole = card.xpath("string(.//*[@data-testid='product-card-price-whole'])").strip()
+        cents = card.xpath("string(.//*[@data-testid='product-card-price-fractional'])").strip() or "00"
+        if not link or not title or not whole.isdigit():
+            continue
+        description = card.xpath(".//*[@data-testid='product-card-description']")
+        image = " ".join(card.xpath(".//img[@data-testid='product-card-image']/@srcset"))
+        ean = re.search(r"/\d+_(\d{13})-", image)
+        reviews = re.search(r"\((\d+)\)", card.xpath("string(.//*[@data-testid='product-card-rating'])"))
+        name = visible_text(title[0]) + (" " + visible_text(description[0]) if description else "")
+        rows.append(record(
+            enseigne, page, rayon, "rayon", len(rows) + 1, titre=name, url=urljoin(page, link[0]),
+            ean=ean_of(ean.group(1)) if ean else None, prix=float(f"{int(whole)}.{cents[:2]:0<2}"),
+            avis=int(reviews.group(1)) if reviews else None, vendeur="Action", rayon=rayon,
+        ))
+    return rows
+
+
 PARSERS = {
     "Castorama": parse_castorama, "Brico Dépôt": parse_bricodepot, "E.Leclerc": parse_leclerc,
-    "Bricozor": parse_bricozor,
+    "Bricozor": parse_bricozor, "Lidl": parse_lidl, "Action": parse_action,
 }
 
 
