@@ -1,7 +1,7 @@
 """Construit le site statique et la PWA (tableau de bord, archives, exports) à partir des rapports JSON."""
 import argparse
 import csv
-from datetime import datetime
+from datetime import date, datetime, timedelta
 import hashlib
 from html import escape
 import io
@@ -59,9 +59,40 @@ def week_num(week):
     return int(week.split("-W")[1])
 
 
+SHORT_MONTHS = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")
+
+
+def week_days(week):
+    year, num = week.split("-W")
+    monday = date.fromisocalendar(int(year), int(num), 1)
+    return monday, monday + timedelta(days=6)
+
+
+def day_text(day):
+    return "1er" if day.day == 1 else str(day.day)
+
+
+def week_range(week):
+    """« du 14 au 20 décembre 2026 », « du 30 novembre au 6 décembre 2026 »…"""
+    start, end = week_days(week)
+    if start.year != end.year:
+        return f"du {day_text(start)} {MONTHS[start.month - 1]} {start.year} au {day_text(end)} {MONTHS[end.month - 1]} {end.year}"
+    if start.month != end.month:
+        return f"du {day_text(start)} {MONTHS[start.month - 1]} au {day_text(end)} {MONTHS[end.month - 1]} {end.year}"
+    return f"du {day_text(start)} au {day_text(end)} {MONTHS[end.month - 1]} {end.year}"
+
+
+def week_short(week):
+    """« 14–20 déc. », « 30 nov.–6 déc. »."""
+    start, end = week_days(week)
+    if start.month != end.month:
+        return f"{start.day} {SHORT_MONTHS[start.month - 1]}–{end.day} {SHORT_MONTHS[end.month - 1]}"
+    return f"{start.day}–{end.day} {SHORT_MONTHS[end.month - 1]}"
+
+
 def week_label(report):
-    year, week = report["semaine"].split("-W")
-    return f"Semaine {int(week)} · {year}"
+    week = report["semaine"]
+    return f"Semaine {week_num(week)} · {week_short(week)} {week_days(week)[1].year}"
 
 
 def dot(name):
@@ -90,7 +121,7 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
     picker = ""
     if weeks:
         options = "".join(
-            f'<option value="{depth}rapports/{w}/index.html"{" selected" if w == week else ""}>Sem. {week_num(w)} · {w[:4]}</option>'
+            f'<option value="{depth}rapports/{w}/index.html"{" selected" if w == week else ""}>Sem. {week_num(w)} · {week_short(w)} {week_days(w)[1].year}</option>'
             for w in weeks)
         picker = f'<label class="picker" for="semaine"><span class="sr">Choisir une semaine</span><select id="semaine">{options}</select></label>'
     sub = ""
@@ -104,7 +135,7 @@ def page(title, content, depth="", current="", sections=False, weeks=None, week=
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{e(title)} · {APP}</title>
   <meta name="description" content="Veille concurrentielle hebdomadaire du bricolage en France : prix, promotions, marques et temps forts des enseignes.">
-  <meta name="theme-color" content="#78be20" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a2616" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="{depth}manifest.webmanifest">
   <link rel="icon" href="{depth}icones/icone-192.png" sizes="192x192">
@@ -345,7 +376,8 @@ def hero(report, data, csv_name):
     return f"""<section class="hero band" aria-labelledby="t-hero">
   <div class="inner hero-grid">
     <div class="hero-text">
-      <p class="when">{e(week_label(report))} · relevé du {e(short_date(report))}</p>
+      <p class="when"><span>Semaine {week_num(report["semaine"])}</span> {e(week_range(report["semaine"]))}</p>
+      <p class="stamp">Relevé le {e(short_date(report))}</p>
       <h1 id="t-hero">{e(headline(data))}</h1>
       <p class="sum">{e(summary(data))}</p>
       <dl class="figs">{figs}</dl>
@@ -566,8 +598,8 @@ def week_nav(report, weeks, depth):
     index = ordered.index(report["semaine"])
     prev = ordered[index - 1] if index else None
     nxt = ordered[index + 1] if index + 1 < len(ordered) else None
-    left = f'<a href="{depth}rapports/{prev}/index.html">← Semaine {week_num(prev)}</a>' if prev else "<span></span>"
-    right = f'<a href="{depth}rapports/{nxt}/index.html">Semaine {week_num(nxt)} →</a>' if nxt else "<span></span>"
+    left = f'<a href="{depth}rapports/{prev}/index.html">← Semaine {week_num(prev)} · {week_short(prev)}</a>' if prev else "<span></span>"
+    right = f'<a href="{depth}rapports/{nxt}/index.html">Semaine {week_num(nxt)} · {week_short(nxt)} →</a>' if nxt else "<span></span>"
     return f'<nav class="weeknav band" aria-label="Semaines voisines">{left}<a href="{depth}archives/index.html">Toutes les semaines</a>{right}</nav>'
 
 
@@ -643,7 +675,7 @@ def archives_page(reports, analyses, points):
         k = data["kpi"]
         lead = promo_leader(data)
         cards.append(f"""<li><a class="card week" href="../rapports/{r['semaine']}/index.html">
-  <span class="wk">Semaine {week_num(r['semaine'])}<small>{e(short_date(r))}</small></span>
+  <span class="wk">Semaine {week_num(r['semaine'])}<small>{e(cap(week_range(r['semaine'])))}</small><small>Relevé le {e(short_date(r))}</small></span>
   <span class="wf"><b>{number(k['produits'])}</b> produits</span>
   <span class="wf"><b>{pct(k['part_promo'])}</b> en promo</span>
   <span class="wf"><b>{number(k['duels'])}</b> duels EAN</span>
